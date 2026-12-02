@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Night Rush 3D - سباق الليل</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;background:#05060d;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#fff}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column}
+#hud{display:none;padding:calc(env(safe-area-inset-top) + 10px) 14px 0;justify-content:space-between;align-items:flex-start;direction:ltr}
+#hud .l{font-size:12px;opacity:.7;letter-spacing:2px}
+#hud .big{font-size:34px;font-weight:800;line-height:1;text-shadow:0 0 14px #19e3ff}
+#hud .r{text-align:right}
+#speed{font-size:22px;font-weight:700;color:#ffd24a}
+#nitroWrap{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 92px);height:8px;background:#ffffff22;border-radius:6px;overflow:hidden;display:none;direction:ltr}
+#nitro{height:100%;width:100%;background:linear-gradient(90deg,#19e3ff,#7b5cff);box-shadow:0 0 12px #19e3ff}
+#pop{position:fixed;left:0;right:0;top:34%;text-align:center;font-size:26px;font-weight:800;color:#ffd24a;text-shadow:0 0 12px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+.panel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:radial-gradient(ellipse at center,#0a0f2299,#02030acc);pointer-events:auto;text-align:center;padding:20px}
+.panel.show{display:flex}
+h1{margin:0;font-size:46px;letter-spacing:3px;font-style:italic;background:linear-gradient(90deg,#19e3ff,#ff3d81);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #19e3ff66);direction:ltr}
+.sub{opacity:.8;font-size:15px}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px 34px;font-size:19px;color:#05060d;background:linear-gradient(180deg,#34f0ff,#19a8ff);box-shadow:0 6px 24px #19e3ff55;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+button.sec{background:#ffffff1c;color:#fff;box-shadow:none;border:1px solid #ffffff33}
+button.gold{background:linear-gradient(180deg,#ffe066,#ffa81f);box-shadow:0 6px 24px #ffb02e55}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid #ffffff44;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.sw.on{border-color:#fff;box-shadow:0 0 12px #fff}
+.sw.lock{opacity:.45}
+#nitroBtn{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);width:78px;height:78px;border-radius:50%;padding:0;font-size:15px;display:none;pointer-events:auto;background:linear-gradient(180deg,#9b7bff,#5a3cff);color:#fff;box-shadow:0 0 22px #7b5cffaa}
+#muteBtn{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);padding:8px 12px;font-size:18px;pointer-events:auto;display:none}
+#adBanner{position:fixed;left:0;right:0;bottom:0;height:calc(60px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;background:#0b0e1acc;border-top:1px solid #ffffff18;font-size:12px;opacity:.9;pointer-events:auto;direction:ltr;color:#8fa0c8}
+#adFull{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:20;pointer-events:auto}
+#adFull .box{width:min(86vw,360px);height:min(50vh,300px);background:#fff1;border:2px dashed #fff5;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#cfd8ff;font-size:16px;text-align:center;padding:12px}
+.stat{font-size:20px}.stat b{color:#ffd24a;font-size:30px}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05060d;z-index:30;font-size:18px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load">جاري التحميل…</div>
+<div class="ui" id="hud">
+  <div><div class="l">SCORE</div><div class="big" id="score">0</div></div>
+  <div class="r"><div id="speed">0 km/h</div><div class="l">🪙 <span id="coins">0</span></div></div>
+</div>
+<div id="nitroWrap"><div id="nitro"></div></div>
+<div id="pop"></div>
+
+<div class="panel show" id="menu">
+  <h1>NIGHT RUSH</h1>
+  <div class="sub">سباق ليلي ثلاثي الأبعاد · تفادى العربيات واجمع العملات</div>
+  <div class="stat">أفضل نتيجة <b id="best">0</b></div>
+  <div class="row" id="garage"></div>
+  <div class="sub" id="coinTotal"></div>
+  <button id="playBtn">▶ العب</button>
+  <div class="sub">موبايل: اضغط يمين/شمال أو اسحب · زر النيترو<br>كمبيوتر: ← → أو A D · مسافة = نيترو</div>
+</div>
+
+<div class="panel" id="over">
+  <h1 style="font-size:38px">💥 صدمة!</h1>
+  <div class="stat">النتيجة <b id="fScore">0</b></div>
+  <div class="sub" id="fBest"></div>
+  <button class="gold" id="reviveBtn">▶ كمّل (شاهد إعلان)</button>
+  <button id="retryBtn">🔁 العب تاني</button>
+  <button class="sec" id="menuBtn">القائمة</button>
+</div>
+
+<button id="nitroBtn">NITRO</button>
+<button id="muteBtn" class="sec">🔊</button>
+<div id="adBanner">AD BANNER 320×50 — مكان الإعلان</div>
+<div id="adFull"><div class="box" id="adBox">إعلان تجريبي</div><button id="adClose" class="sec" style="display:none">إغلاق ✕</button></div>
+
+<script src="three.min.js"></script>
+<script src="ads.js"></script>
+<script src="game.js"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
+</body>
+</html>
