@@ -137,7 +137,7 @@ function resize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam
 addEventListener('resize',resize);resize();
 
 var last=performance.now(),camFov=0;
-function loop(now){requestAnimationFrame(loop);var dt=Math.max(0,Math.min(.05,(now-last)/1000));if(window.__ff)dt=.05;last=now;time+=dt;
+function loop(now){requestAnimationFrame(loop);var dt=Math.max(0,Math.min(.05,(now-last)/1000));if(window.__ff)dt=state==='play'?.004:.05;last=now;time+=dt;
   var playing=state==='play';
   if(playing){
     var boost=(nitroOn&&nitro>0.02);
@@ -188,5 +188,9 @@ $('load').style.display='none';
 requestAnimationFrame(loop);
 if(location.hash==='#fast'){window.__ff=1}
 if(location.hash==='#play'||location.hash==='#fast'){state='play';startGame();}
+if(location.hash==='#demo'||location.hash==='#over'){window.__ff=1;startGame();
+ [[0,-22,'sedan'],[2,-34,'truck'],[3,-16,'sport'],[1,-48,'sedan']].forEach(function(a,i){var m=makeCar(tColors[i+1],a[2]);m.position.set(LANES[a[0]],0,a[1]);scene.add(m);traffic.push({m:m,s:BASE*.5,l:a[0],len:m.userData.len,passed:false})});
+ for(var k=0;k<6;k++)addCoin(1,-8-k*5);
+ if(location.hash==='#over'){traffic.forEach(function(t){scene.remove(t.m)});traffic=[];dist=5200;coinsRun=14;save.best=Math.max(save.best,0);crash();}}
 window.__nr={state:function(){return state},start:startGame};
 })();
